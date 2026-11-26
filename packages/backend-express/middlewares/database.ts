@@ -24,6 +24,11 @@ if (process.env.NODE_ENV === 'production' && !process.env.DATABASE_URL_PROD) {
 // Initialize PocketBase
 const DatabaseInstance = new PocketBase(getDatabaseUrl());
 
+export const DatabaseUrl = (getDatabaseUrl() as string).replace(/\/$/, '');
+
+// Fresh client per request: never share an auth store between users
+export const createPB = () => new PocketBase(DatabaseUrl);
+
 export const DatabaseConnect = async function () {
   try {
     await DatabaseInstance.health.check();

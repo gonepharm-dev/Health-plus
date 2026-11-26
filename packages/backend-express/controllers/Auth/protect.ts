@@ -1,8 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import dotenv from "dotenv";
-import jwt, { type JwtPayload } from "jsonwebtoken";
 import AppError from "../../utils/AppError";
-import DatabaseInstance from "../../middlewares/database";
+import { verifyToken } from "../../utils/verifyToken";
 
 dotenv.config();
 
@@ -21,16 +20,11 @@ export const protect = async (req: any, res: Response, next: NextFunction) => {
       return next(new AppError('You are not logged in', 401));
     }
 
-    // Decode and verify the token
-    const decodedToken = jwt.decode(token) as JwtPayload
-
-    // Retrieve the user from PocketBase based on the decoded token's id
-    const userData = await DatabaseInstance.collection('users').getOne(decodedToken.id, {
-      expand:'role'
-    });
+    // Verify signature + expiry against PocketBase
+    const userData = await verifyToken(token).catch(() => null);
 
     if (!userData) {
-      return next(new AppError('This user does not exist', 401));
+      return next(new AppError('Invalid or expired token', 401));
     }
 
     // Attach the user to the request object

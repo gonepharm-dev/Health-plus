@@ -1,0 +1,66 @@
+/// <reference path="../pb_data/types.d.ts" />
+// HealthPlus schema: custom fields on `users` + Appointments + ChatMessages.
+// Rules are open because the Express backend does not authenticate as superuser.
+// Keep PocketBase bound to 127.0.0.1 (never expose it publicly).
+migrate((app) => {
+  // ---- users: add custom fields, open rules
+  const users = app.findCollectionByNameOrId("users");
+  const add = (f) => { if (!users.fields.getByName(f.name)) users.fields.add(f); };
+
+  add(new TextField({ name: "username" }));
+  add(new TextField({ name: "full_name" }));
+  add(new SelectField({ name: "role", maxSelect: 1, values: ["admin", "patient", "doctor"] }));
+  add(new BoolField({ name: "active" }));
+  add(new TextField({ name: "contact_number" }));
+  add(new TextField({ name: "specialization" }));
+  add(new DateField({ name: "emailTokenExpiresAt" }));
+  add(new TextField({ name: "hashedRandomToken" }));
+  add(new TextField({ name: "imageUrl" }));
+
+  users.listRule = "";
+  users.viewRule = "";
+  users.createRule = "";
+  users.updateRule = "";
+  users.deleteRule = "";
+  app.save(users);
+
+  // ---- Appointments
+  app.save(new Collection({
+    type: "base",
+    name: "Appointments",
+    listRule: "", viewRule: "", createRule: "", updateRule: "", deleteRule: "",
+    fields: [
+      { type: "date", name: "appointment_date" },
+      { type: "text", name: "status" },
+      { type: "text", name: "doctor_id" },
+      { type: "text", name: "patient_id" },
+      { type: "text", name: "notes" },
+      { type: "text", name: "consultation_type" },
+      { type: "date", name: "created_at" },
+    ],
+  }));
+
+  // ---- ChatMessages
+  app.save(new Collection({
+    type: "base",
+    name: "ChatMessages",
+    listRule: "", viewRule: "", createRule: "", updateRule: "", deleteRule: "",
+    fields: [
+      { type: "text", name: "sender_id" },
+      { type: "text", name: "text" },
+      { type: "text", name: "room" },
+      { type: "date", name: "time" },
+    ],
+  }));
+}, (app) => {
+  for (const name of ["ChatMessages", "Appointments"]) {
+    try { app.delete(app.findCollectionByNameOrId(name)); } catch (_) {}
+  }
+  try {
+    const users = app.findCollectionByNameOrId("users");
+    for (const n of ["username","full_name","role","active","contact_number","specialization","emailTokenExpiresAt","hashedRandomToken","imageUrl"]) {
+      users.fields.removeByName(n);
+    }
+    app.save(users);
+  } catch (_) {}
+});

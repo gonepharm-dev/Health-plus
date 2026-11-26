@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
-import  jwt, {type JwtPayload } from "jsonwebtoken";
 import AppError from "../../utils/AppError";
-import DatabaseInstance from "../../middlewares/database";
+import DatabaseInstance, { DatabaseUrl } from "../../middlewares/database";
+import { verifyToken } from "../../utils/verifyToken";
 
 export const ProfilePicture = async function (req: any, res: Response, next: NextFunction) {
     try {
@@ -19,16 +19,10 @@ export const ProfilePicture = async function (req: any, res: Response, next: Nex
             return next(new AppError('You are not logged in', 401));
         }
 
-        const decodedToken = jwt.decode(token) as JwtPayload;
-
-        if (!decodedToken) {
-            return next(new AppError('Invalid token or token expired', 401));
-        }
-
-        const userData = await DatabaseInstance.collection('users').getOne(decodedToken.id);
+        const userData = await verifyToken(token).catch(() => null);
 
         if (!userData) {
-            return next(new AppError('This user does not exist', 401));
+            return next(new AppError('Invalid or expired token', 401));
         }
 
         if (!file) {
@@ -41,14 +35,14 @@ export const ProfilePicture = async function (req: any, res: Response, next: Nex
         });
 
         // Update the user's avatar in PocketBase
-        const updatedUser = await DatabaseInstance.collection('users').update(decodedToken.id, {
+        const updatedUser = await DatabaseInstance.collection('users').update(userData.id, {
             'avatar': fileForPocketBase,
         });
 
         // Construct the image URL
-        const imageUrl = `${process.env.DATABASE_URL_PROD}api/files/${updatedUser.collectionId}/${updatedUser.id}/${updatedUser.avatar}`;
+        const imageUrl = `${DatabaseUrl}/api/files/${updatedUser.collectionId}/${updatedUser.id}/${updatedUser.avatar}`;
 
-        const finalUpdatedUser = await DatabaseInstance.collection('users').update(decodedToken.id, {
+        const finalUpdatedUser = await DatabaseInstance.collection('users').update(userData.id, {
             imageUrl: imageUrl, 
         });
 
