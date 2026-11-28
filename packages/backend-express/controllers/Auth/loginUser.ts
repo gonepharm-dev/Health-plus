@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import dotenv from "dotenv";
 import AppError from "../../utils/AppError";
-import DatabaseInstance from "../../middlewares/database";
+import DatabaseInstance, { createPB } from "../../middlewares/database";
 
 dotenv.config();
 
@@ -25,7 +25,7 @@ export const LoginUser = async function (req: Request, res: Response, next: Next
         return next(new AppError("You must activate your account", 402))
       }
   
-      const authData = await DatabaseInstance.collection('users').authWithPassword(email, password);
+      const authData = await createPB().collection('users').authWithPassword(email, password);
   
       res.status(200).json({
         status: "success",

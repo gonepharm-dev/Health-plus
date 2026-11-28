@@ -1,7 +1,7 @@
 /// <reference path="../pb_data/types.d.ts" />
 // HealthPlus schema: custom fields on `users` + Appointments + ChatMessages.
-// Rules are open because the Express backend does not authenticate as superuser.
-// Keep PocketBase bound to 127.0.0.1 (never expose it publicly).
+// All rules are null (superuser-only): the Express backend logs in as a PocketBase superuser.
+// Keep PocketBase bound to 127.0.0.1 anyway.
 migrate((app) => {
   // ---- users: add custom fields, open rules
   const users = app.findCollectionByNameOrId("users");
@@ -17,18 +17,18 @@ migrate((app) => {
   add(new TextField({ name: "hashedRandomToken" }));
   add(new TextField({ name: "imageUrl" }));
 
-  users.listRule = "";
-  users.viewRule = "";
-  users.createRule = "";
-  users.updateRule = "";
-  users.deleteRule = "";
+  users.listRule = null;
+  users.viewRule = null;
+  users.createRule = null;
+  users.updateRule = null;
+  users.deleteRule = null;
   app.save(users);
 
   // ---- Appointments
   app.save(new Collection({
     type: "base",
     name: "Appointments",
-    listRule: "", viewRule: "", createRule: "", updateRule: "", deleteRule: "",
+    listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null,
     fields: [
       { type: "date", name: "appointment_date" },
       { type: "text", name: "status" },
@@ -44,7 +44,7 @@ migrate((app) => {
   app.save(new Collection({
     type: "base",
     name: "ChatMessages",
-    listRule: "", viewRule: "", createRule: "", updateRule: "", deleteRule: "",
+    listRule: null, viewRule: null, createRule: null, updateRule: null, deleteRule: null,
     fields: [
       { type: "text", name: "sender_id" },
       { type: "text", name: "text" },

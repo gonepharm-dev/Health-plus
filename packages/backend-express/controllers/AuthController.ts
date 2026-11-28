@@ -4,7 +4,7 @@ import validator from "validator";
 import crypto from "crypto"
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import AppError from "../utils/AppError";
-import DatabaseInstance from "../middlewares/database";
+import DatabaseInstance, { createPB } from "../middlewares/database";
 import { sendMail } from "../utils/Email";
 import { generateEmailValidator } from "../utils/EmailVerification";
 
@@ -219,7 +219,7 @@ export const LoginUser = async function (req: Request, res: Response, next: Next
         return next(new AppError("You must activate your account", 402))
       }
   
-      const authData = await DatabaseInstance.collection('users').authWithPassword(email, password);
+      const authData = await createPB().collection('users').authWithPassword(email, password);
   
       res.status(200).json({
         status: "success",
@@ -364,7 +364,7 @@ export const OAuth2 = async function (req: Request, res: Response, next: NextFun
     }
 
     // Authenticate using OAuth2 with PocketBase
-    const authData = await DatabaseInstance.collection('users').authWithOAuth2({
+    const authData = await createPB().collection('users').authWithOAuth2({
       provider,
       code,
       redirectURL: process.env.GOOGLE_REDIRECT_URL,

@@ -30,7 +30,8 @@ Run these from `~/pocketbase` so they use the same `pb_data/`.
 Changing the schema later: edit collections in the dashboard (PocketBase auto-writes a file to
 `~/pocketbase/pb_migrations/`), copy that file into `pocketbase/pb_migrations/` in the repo, and commit it.
 Do not commit `*_collections_snapshot.js` files that predate the custom fields, as they can overwrite them.
-Collections rules are open because the backend does not authenticate as admin. Keep PocketBase bound to localhost
+Collection rules are locked to superusers: the backend logs in with `PB_ADMIN_EMAIL` / `PB_ADMIN_PASSWORD`, which must match the
+superuser you create above. Keep PocketBase bound to localhost
 (`./pocketbase serve --http=127.0.0.1:8090`) and never expose it directly.
 Optional: configure Google OAuth (Settings -> Auth providers) and SMTP.
 
@@ -42,7 +43,8 @@ cp packages/web-app/.env.example packages/web-app/.env
 Fill in:
 - backend: `DATABASE_URL_DEV` / `DATABASE_URL_PROD` (with trailing slash, e.g. `http://127.0.0.1:8090/`),
   `GOOGLE_REDIRECT_URL`, Brevo SMTP values (required: signup sends an OTP email), `PORT=3001`,
-  `CORS_ORIGINS` (comma-separated web origins, e.g. `http://localhost:5173,https://your.domain`)
+  `CORS_ORIGINS` (comma-separated web origins, e.g. `http://localhost:5173,https://your.domain`),
+  `PB_ADMIN_EMAIL` / `PB_ADMIN_PASSWORD` (the PocketBase superuser from `superuser upsert`)
 - web-app: `PUBLIC_VIDEOSDK_API_KEY`, `VIDEOSDK_SECRET_KEY` (from app.videosdk.live),
   `VITE_API_URL` (backend URL, e.g. `http://localhost:3001`)
 
@@ -128,5 +130,26 @@ PocketBase also has scheduled backups under Settings -> Backups.
 - Other controllers (appointments, activate/deactivate account) still use unverified `jwt.decode`;
   switch them to `utils/verifyToken.ts`.
 - `getFirstListItem(`email="${email}"`)` calls are injectable; use `pb.filter('email = {:e}', { e: email })`.
-- Current limitations: the login page is not wired to the API yet, and email OTP verification fails until the
-  backend authenticates to PocketBase as a superuser (PocketBase only lets superusers set `verified`).
+
+## Domain & HTTPS (required for testers)
+You need a domain you control (any registrar) and two DNS A records pointing to your server's public IP:
+- `app.yourdomain.com` -> web (port 3000)
+- `api.yourdomain.com` -> API (port 3001)
+
+HTTPS is mandatory: browsers block camera/mic for video calls on plain HTTP. Easiest option is Caddy (automatic certificates):
+```bash
+sudo apt install -y caddy
+sudo tee /etc/caddy/Caddyfile >/dev/null <<'CADDY'
+app.yourdomain.com {
+    reverse_proxy 127.0.0.1:3000
+}
+api.yourdomain.com {
+    reverse_proxy 127.0.0.1:3001
+}
+CADDY
+sudo systemctl reload caddy
+sudo ufw allow 80,443/tcp    # only if ufw is enabled
+```
+Never expose PocketBase publicly. Manage it through an SSH tunnel: `ssh -L 8090:127.0.0.1:8090 user@server`, then open http://localhost:8090/_/.
+
+Serverless hosting (e.g. Vercel) is not suitable: the API needs a long-running process (socket.io) and PocketBase needs a persistent disk.
