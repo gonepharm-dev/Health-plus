@@ -1,5 +1,7 @@
 <script lang="ts">
   import { page } from '$app/stores';
+  import { goto } from '$app/navigation';
+  import { auth } from '$lib/api';
     import type { SvelteComponent } from 'svelte';
     import { Activity, Users, Calendar, Settings, MessageSquare, LogOut } from 'lucide-svelte';
 	import type { NavigationItem } from '$lib/types/navigation';
@@ -11,7 +13,7 @@
       roles?: Array<'doctor' | 'patient'>;
     }>;
     
-    export let onLogout: () => void = () => {};
+    export let onLogout: () => void = () => { auth.clear(); goto('/login'); };
     export let userRole: 'doctor' | 'patient' = 'patient';
     
     // Filter navigation items based on role
@@ -20,25 +22,25 @@
     );
     const doctorNavigation: NavigationItem[] = [
     {
-      href: '/doctor/appointments',
+      href: '/records',
       label: 'Appointments',
       icon: Calendar,
       roles: ['doctor']
     },
     {
-      href: '/doctor/patients',
+      href: '/records',
       label: 'Patients',
       icon: Users,
       roles: ['doctor']
     },
     {
-      href: '/doctor/consultations',
+      href: '/messages',
       label: 'Consultations',
       icon: MessageSquare,
       roles: ['doctor']
     },
     {
-      href: '/doctor/settings',
+      href: '/account',
       label: 'Settings',
       icon: Settings,
       roles: ['doctor']
@@ -47,31 +49,31 @@
 
   const patientNavigation = [
     {
-      href: '/patient/appointments',
+      href: '/account',
       label: 'My Appointments',
       icon: Calendar,
       roles: ['patient']
     },
     {
-      href: '/patient/doctors',
+      href: '/bookings',
       label: 'Find Doctors',
       icon: Users,
       roles: ['patient']
     },
     {
-      href: '/patient/consultations',
+      href: '/messages',
       label: 'My Consultations',
       icon: MessageSquare,
       roles: ['patient']
     },
     {
-      href: '/patient/health',
+      href: '/records',
       label: 'Health Records',
       icon: Activity,
       roles: ['patient']
     },
     {
-      href: '/patient/settings',
+      href: '/account',
       label: 'Settings',
       icon: Settings,
       roles: ['patient']
