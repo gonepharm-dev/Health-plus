@@ -2,6 +2,7 @@
   import { page } from '$app/stores';
   import { goto } from '$app/navigation';
   import { auth } from '$lib/api';
+  import UserCard from '$lib/components/dashboard/UserCard.svelte';
     import type { SvelteComponent } from 'svelte';
     import { Activity, Users, Calendar, Settings, MessageSquare, LogOut } from 'lucide-svelte';
 	import type { NavigationItem } from '$lib/types/navigation';
@@ -91,74 +92,79 @@
     console.log('Chill msee');
   }
 </script>
-<div class="container mx-auto px-4 py-8 max-w-7xl">
-  <!-- Mobile Navigation -->
-  <div class="lg:hidden px-2">
-    <div class="border-b border-gray-300">
-      <div class="flex flex-row justify-between md:justify-evenly space-x-1 overflow-x-auto scrollbar-hide">
-        {#each filteredNavigation as item}
+<div class="mx-auto max-w-7xl px-4 py-6 sm:py-8">
+  <!-- Mobile navigation -->
+  <nav class="scrollbar-hide -mx-1 mb-6 overflow-x-auto lg:hidden" aria-label="Dashboard">
+    <ul class="flex gap-2 px-1">
+      {#each filteredNavigation as item}
+        {@const active = $page.url.pathname === item.href}
+        <li>
           <a
             href={item.href}
-            class="flex-shrink-0 pb-2 border-b-2 md:text-base text-xs font-medium whitespace-nowrap
-              {$page.url.pathname === item.href
-                ? 'border-blue-500 text-blue-600'
-                : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}"
+            aria-current={active ? 'page' : undefined}
+            class="flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-xs font-medium shadow-sm transition-colors md:text-sm
+              {active ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 hover:bg-gray-50'}"
           >
-            <div class="flex items-center space-x-1">
-              <svelte:component 
-                this={item.icon} 
-                class="md:w-5 md:h-5 w-3 h-3" 
-              />
-              <span>{item.label}</span>
-            </div>
+            <svelte:component this={item.icon} class="h-3.5 w-3.5" />
+            <span>{item.label}</span>
           </a>
-        {/each}
-      </div>
-    </div>
-  </div>
+        </li>
+      {/each}
+      <li>
+        <button
+          on:click={onLogout}
+          class="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white px-4 py-2 text-xs font-medium text-gray-600 shadow-sm
+            transition-colors hover:bg-red-50 hover:text-red-600 md:text-sm"
+        >
+          <LogOut class="h-3.5 w-3.5" />
+          <span>Logout</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
 
-  <div class="mt-8 lg:grid lg:grid-cols-12 lg:gap-x-2">
-    <!-- Desktop Sidebar -->
-    <aside class="hidden lg:block lg:col-span-2">
-      <div class="sticky top-8 items-center flex">
-        <nav class="w-full rounded-2xl border bg-white shadow-lg py-6 px-2 space-y-2">
+  <div class="lg:grid lg:grid-cols-12 lg:gap-8">
+    <!-- Desktop sidebar -->
+    <aside class="hidden lg:col-span-3 lg:block xl:col-span-2">
+      <div class="sticky top-8 rounded-2xl border border-gray-100 bg-white p-4 shadow-lg">
+        <div class="border-b border-gray-100 pb-4">
+          <UserCard />
+        </div>
+
+        <nav class="mt-4 space-y-1" aria-label="Dashboard">
           {#each filteredNavigation as item}
+            {@const active = $page.url.pathname === item.href}
             <a
               href={item.href}
-              class="flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200
-                {$page.url.pathname === item.href
-                  ? 'bg-blue-50 text-blue-600'
-                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}"
+              aria-current={active ? 'page' : undefined}
+              class="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors
+                {active ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}"
             >
-              <svelte:component 
-                this={item.icon} 
-                class="mr-3 h-4 w-4 flex-shrink-0
-                  {$page.url.pathname === item.href
-                    ? 'text-blue-600'
-                    : 'text-gray-400 group-hover:text-gray-500'}"
+              <svelte:component
+                this={item.icon}
+                class="h-4 w-4 shrink-0 {active ? 'text-blue-600' : 'text-gray-400 group-hover:text-gray-600'}"
               />
               <span>{item.label}</span>
             </a>
           {/each}
+        </nav>
 
-          <!-- Logout Button -->
+        <div class="mt-4 border-t border-gray-100 pt-4">
           <button
             on:click={onLogout}
-            class="w-full flex items-center px-4 py-3 text-sm font-medium text-gray-600
-              rounded-xl hover:bg-red-50 hover:text-red-600 transition-all duration-200"
+            class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-gray-600
+              transition-colors hover:bg-red-50 hover:text-red-600"
           >
-            <LogOut class="mr-3 h-4 w-4 flex-shrink-0" />
+            <LogOut class="h-4 w-4 shrink-0" />
             <span>Logout</span>
           </button>
-        </nav>
+        </div>
       </div>
     </aside>
 
-    <!-- Main Content -->
-    <main class="lg:col-span-10 space-y-6">
-      <div class="">
-        <slot />
-      </div>
+    <!-- Main content -->
+    <main class="min-w-0 lg:col-span-9 xl:col-span-10">
+      <slot />
     </main>
   </div>
 </div>
