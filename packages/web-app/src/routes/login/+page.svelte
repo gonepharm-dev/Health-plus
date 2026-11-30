@@ -21,7 +21,7 @@
         json: { email: formData.email, password: formData.password }
       });
       auth.set(res.token, res.record);
-      await goto('/');
+      await goto(res.record?.role === 'doctor' ? '/doctor' : '/patient');
     } catch (err) {
       error = err instanceof Error ? err.message : 'Login failed';
     } finally {
