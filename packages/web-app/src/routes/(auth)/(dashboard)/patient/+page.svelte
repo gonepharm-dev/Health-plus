@@ -1,43 +1,53 @@
 <script lang="ts">
   import { goto } from '$app/navigation';
-  
-  function joinConsultation() {
-    goto('/appointment?role=patient');
-  }
-  function home() {
-    goto('/');
-  }
+  import { CalendarPlus, MessageSquare, FileText, Settings, Video } from 'lucide-svelte';
+  import DashboardHeader from '$lib/components/dashboard/DashboardHeader.svelte';
+  import ActionCard from '$lib/components/dashboard/ActionCard.svelte';
+
+  const joinConsultation = () => goto('/appointment?role=patient');
+
+  const actions = [
+    { href: '/bookings', title: 'Book an appointment', description: 'Pick a service and a time that suits you.', icon: CalendarPlus },
+    { href: '/messages', title: 'Messages', description: 'Chat with your care team.', icon: MessageSquare },
+    { href: '/records', title: 'Health records', description: 'Review your history and reports.', icon: FileText },
+    { href: '/account', title: 'My account', description: 'Upcoming visits, profile and settings.', icon: Settings }
+  ];
 </script>
 
-<div class=" p-8">
-  <div class="max-w-3xl mx-auto text-center">
-    <h1 class="text-4xl font-bold mb-10">I am the Patient</h1>
-    
-    <img 
-      src="patient.gif" 
-      alt="Patient" 
-      class="w-72 h-72 rounded-lg mx-auto mb-8 shadow-lg"
-    />
-    
-    <div class="space-y-6">
+<DashboardHeader subtitle="Here is what you can do today." />
+
+<section class="overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 to-blue-500 text-white shadow-lg">
+  <div class="grid items-center gap-6 p-6 sm:p-8 md:grid-cols-5">
+    <div class="md:col-span-3">
+      <p class="text-sm font-medium text-blue-100">Video consultation</p>
+      <h2 class="mt-1 text-2xl font-bold sm:text-3xl">Ready to see your doctor?</h2>
+      <p class="mt-2 max-w-md text-sm text-blue-100">
+        Join a secure video call. Allow camera and microphone access when your browser asks.
+      </p>
       <button
         on:click={joinConsultation}
-        class="w-full max-w-md px-6 py-4 bg-amber-500 text-white rounded-xl font-medium
-          hover:bg-amber-600 transition-all duration-200
-          focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500"
+        class="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-blue-700 shadow
+          transition hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-blue-600"
       >
-        Join Consultation
-      </button>
-      
-      <a 
-        href="/doctor" 
-        class="block text-lg text-amber-600 hover:text-amber-700 underline"
-      >
-       Take me to the Doctor
-      </a>
-      <button on:click={home}>
-        Home
+        <Video class="h-4 w-4" />
+        Join consultation
       </button>
     </div>
+    <div class="hidden md:col-span-2 md:block">
+      <img
+        src="/patient.gif"
+        alt=""
+        class="mx-auto h-44 w-44 rounded-2xl object-cover ring-4 ring-white/30"
+      />
+    </div>
   </div>
-</div>
+</section>
+
+<section class="mt-8" aria-labelledby="quick-actions">
+  <h2 id="quick-actions" class="mb-4 text-lg font-semibold text-gray-900 dark:text-white">Quick actions</h2>
+  <div class="grid gap-4 sm:grid-cols-2">
+    {#each actions as action}
+      <ActionCard {...action} />
+    {/each}
+  </div>
+</section>

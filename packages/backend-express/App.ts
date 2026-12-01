@@ -16,8 +16,7 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3001;
 
 const corsOptions = {
-    origin: ["http://localhost:5173", "https://yourfrontenddomain.com"],
-    allowedHeaders: ["my-custom-header"],
+    origin: (process.env.CORS_ORIGINS || "http://localhost:5173").split(",").map((o) => o.trim()),
     credentials: true
 };
 

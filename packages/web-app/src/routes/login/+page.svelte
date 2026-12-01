@@ -1,4 +1,10 @@
 <script lang="ts">
+  import { goto } from '$app/navigation';
+  import { api, auth } from '$lib/api';
+
+  let error = '';
+  let loading = false;
+
   let formData = {
     email: '',
     password: '',
@@ -7,8 +13,20 @@
 
   const handleSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
-    // Add your form submission logic here
-    console.log(formData);
+    error = '';
+    loading = true;
+    try {
+      const res = await api('/api/collections/users/auth-with-password', {
+        method: 'POST',
+        json: { email: formData.email, password: formData.password }
+      });
+      auth.set(res.token, res.record);
+      await goto(res.record?.role === 'doctor' ? '/doctor' : '/patient');
+    } catch (err) {
+      error = err instanceof Error ? err.message : 'Login failed';
+    } finally {
+      loading = false;
+    }
   };
 
   const handleGoogleSignIn = async () => {
@@ -27,6 +45,10 @@
             <h2 class="text-2xl font-bold text-gray-900">Welcome Back</h2>
             <p class="mt-2 text-sm text-gray-600">Sign in to your account</p>
           </div>
+
+          {#if error}
+            <p class="mb-4 text-sm text-red-600">{error}</p>
+          {/if}
 
           <!-- Social Sign-in Buttons -->
           <div class="space-y-4 mb-8">

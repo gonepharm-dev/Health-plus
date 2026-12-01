@@ -35,7 +35,7 @@
         success = '';
         
         try {
-            const response = await fetch('http://localhost:3001/api/collections/users/register', {
+            const response = await fetch(import.meta.env.VITE_API_URL + '/api/collections/users/register', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'

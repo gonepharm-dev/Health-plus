@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import dotenv from "dotenv";
 import validator from "validator";
 import AppError from "../../utils/AppError";
-import DatabaseInstance from "../../middlewares/database";
+import DatabaseInstance, { createPB } from "../../middlewares/database";
 
 dotenv.config();
 
@@ -17,7 +17,7 @@ export const OAuth2 = async function (req: Request, res: Response, next: NextFun
     }
 
     // Authenticate using OAuth2 with PocketBase
-    const authData = await DatabaseInstance.collection('users').authWithOAuth2({
+    const authData = await createPB().collection('users').authWithOAuth2({
       provider,
       code,
       redirectURL: process.env.GOOGLE_REDIRECT_URL,

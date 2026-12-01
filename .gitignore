@@ -176,4 +176,5 @@ dist
 
 
 # pocketbase
-packages/Backend/pocketbase/pocketbase
+packages/Backend/pocketbase/pocketbasepb_data/
+pb_data/
